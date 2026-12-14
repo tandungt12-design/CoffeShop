@@ -6,6 +6,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
 import config.DatabaseConnect;
 
 import model.Product;
@@ -40,5 +42,21 @@ public class ProductRepository  {
 		
 		}
 		return products;
+	}
+	public Optional<Product> findByCode(String code){
+		String sql = "Select * from products where code = ?";
+		try {
+			DatabaseConnect databaseConnect = new DatabaseConnect();
+			Connection connected = databaseConnect.get_Connect();
+			PreparedStatement prs = connected.prepareStatement(sql);
+			prs.setString(1, code);
+			ResultSet rs = prs.executeQuery();
+			if(rs.next()==true) {
+				return Optional.of(mapRowToProduct(rs));
+			}	
+		}catch(Exception a) {
+			System.out.println("Error: "+ a.getMessage());
+		}
+		return Optional.empty();
 	}
 }
